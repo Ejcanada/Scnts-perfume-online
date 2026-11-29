@@ -27,7 +27,7 @@
 .pay-amount b { font-family: "Cormorant Garamond", serif; font-size: 2.2rem; line-height: 1; color: var(--gold-2); flex: 1; }
 .pay-grid { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .pay-qr { text-align: center; }
-.pay-qr img { width: 170px; height: 170px; object-fit: contain; border-radius: 16px; background: #fff; padding: 8px; box-shadow: 0 0 0 3px rgba(232, 184, 75, .6), 0 20px 50px -20px #000; animation: bob 6s ease-in-out infinite; }
+.pay-qr img { width: 200px; height: 200px; object-fit: contain; border-radius: 16px; background: #fff; padding: 8px; box-shadow: 0 0 0 3px rgba(232, 184, 75, .6), 0 20px 50px -20px #000; animation: bob 6s ease-in-out infinite; }
 .pay-qr small { display: block; margin-top: 8px; color: var(--muted); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
 .pay-acct { flex: 1; min-width: 200px; }
 .pay-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -52,3 +52,24 @@ button.copy.done { background: var(--ok); border-color: var(--ok); color: #06210
 #pay-show .pay-panel { padding: 14px; margin: 10px 0; }
 #pay-show .pay-qr img { width: 140px; height: 140px; }
 #pay-show .pay-amount b { font-size: 1.7rem; }
+
+/* tap-to-enlarge QR */
+.qr-open { position: relative; display: inline-block; padding: 0; border: 0; background: none; cursor: zoom-in; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+.qr-open:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; border-radius: 18px; }
+.qr-zoom { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; background: rgba(18, 3, 10, .82); color: var(--gold-2); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+#pay-show .qr-open img { width: 140px; height: 140px; }
+
+.qr-viewer { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px; background: rgba(8, 1, 5, .9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .2s ease; overflow-y: auto; }
+.qr-viewer[hidden] { display: none; }
+.qr-viewer.open { opacity: 1; }
+.qr-card { position: relative; width: min(94vw, 460px); max-height: 100%; padding: 22px 18px 18px; border-radius: 24px; border: 1px solid var(--line-strong); background: var(--card-solid); text-align: center; transform: scale(.94); transition: transform .25s var(--ease); }
+.qr-viewer.open .qr-card { transform: none; }
+.qr-close { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: var(--text); font-size: 2rem; line-height: 1; cursor: pointer; }
+.qr-title { font-family: "Cormorant Garamond", serif; font-size: 1.6rem; color: var(--gold-2); margin: 0 36px 4px; }
+.qr-amount { color: var(--muted); font-size: .95rem; margin-bottom: 12px; }
+.qr-amount b { color: var(--gold-2); font-size: 1.15rem; }
+.qr-big { display: block; width: 100%; max-height: 60vh; object-fit: contain; margin: 0 auto; padding: 12px; border-radius: 18px; background: #fff; -webkit-touch-callout: default; user-select: auto; }
+.qr-tip { margin: 12px 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.qr-save { display: inline-block; text-decoration: none; }
+body.qr-lock { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .qr-viewer, .qr-card { transition: none; } }
