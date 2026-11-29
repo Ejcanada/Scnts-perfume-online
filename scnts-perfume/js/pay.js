@@ -40,7 +40,8 @@ function payPicker(methods, selected) {
 // the screen that shows where to send the money
 function payPanel(m, amount) {
   var b = payBrand(m.method);
-  var qr = m.qr_url ? '<div class="pay-qr"><img src="' + esc(m.qr_url) + '" alt="' + esc(b.label) + ' QR code"><small>Scan with ' + esc(b.label) + "</small></div>" : "";
+  var qr = m.qr_url ? '<div class="pay-qr"><button type="button" class="qr-open" data-qr="' + esc(m.qr_url) + '" data-label="' + esc(m.label || b.label) + '" data-amount="' + esc(money(amount)) + '" aria-label="Enlarge ' + esc(b.label) + ' QR code">' +
+    '<img src="' + esc(m.qr_url) + '" alt="' + esc(b.label) + ' QR code"><span class="qr-zoom">Tap to enlarge</span></button><small>Scan with ' + esc(b.label) + "</small></div>" : "";
   return '<div class="pay-panel ' + b.cls + '">' +
     '<div class="pay-head"><span class="pay-mono">' + b.mono + '</span><div><strong>Send with ' + esc(m.label || b.label) + '</strong><small>Open your ' + esc(b.label) + " app and send exactly this amount</small></div></div>" +
     '<div class="pay-amount"><span>Amount to send</span><b>' + money(amount) + '</b><button type="button" class="copy" data-copy="' + Number(amount).toFixed(2) + '">Copy</button></div>' +
@@ -100,3 +101,69 @@ function orderPayBlock(o, methods) {
   return '<div class="pay-block">' + head + (st === "rejected" ? '<p class="pay-note warn">We could not find that payment. Please check the reference number and send it again.</p>' : "") +
     payPanel(acct, o.total) + refForm(o.id) + "</div>";
 }
+
+
+// ---- big QR viewer: tap the small QR to open it full size so it is easy to screenshot or save ----
+var qrLastFocus = null;
+
+function qrViewer() {
+  var box = document.getElementById("qr-viewer");
+  if (box) return box;
+  box = document.createElement("div");
+  box.id = "qr-viewer";
+  box.className = "qr-viewer";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-label", "QR code");
+  box.hidden = true;
+  box.innerHTML = '<div class="qr-card">' +
+    '<button type="button" class="qr-close" aria-label="Close">&times;</button>' +
+    '<h3 class="qr-title"></h3>' +
+    '<p class="qr-amount"></p>' +
+    '<img class="qr-big" alt="QR code">' +
+    '<p class="qr-tip">Take a screenshot, or press and hold the QR to save it. Then open your banking app and upload it from your photos.</p>' +
+    '<a class="btn qr-save" download>Save QR image</a>' +
+    "</div>";
+  document.body.appendChild(box);
+  return box;
+}
+
+function openQr(btn) {
+  var box = qrViewer();
+  var label = btn.dataset.label || "QR code";
+  var amount = btn.dataset.amount || "";
+  var img = box.querySelector(".qr-big");
+  img.src = btn.dataset.qr;
+  img.alt = label + " QR code";
+  box.querySelector(".qr-title").textContent = label + " QR";
+  var amt = box.querySelector(".qr-amount");
+  amt.innerHTML = amount ? "Send exactly <b>" + esc(amount) + "</b>" : "";
+  amt.style.display = amount ? "" : "none";
+  var save = box.querySelector(".qr-save");
+  save.href = btn.dataset.qr;
+  save.setAttribute("download", label.replace(/[^a-z0-9]+/gi, "-").toLowerCase() + "-qr.png");
+  qrLastFocus = btn;
+  box.hidden = false;
+  document.body.classList.add("qr-lock");
+  requestAnimationFrame(function () { box.classList.add("open"); });
+  box.querySelector(".qr-close").focus();
+}
+
+function closeQr() {
+  var box = document.getElementById("qr-viewer");
+  if (!box || box.hidden) return;
+  box.classList.remove("open");
+  document.body.classList.remove("qr-lock");
+  setTimeout(function () { box.hidden = true; box.querySelector(".qr-big").removeAttribute("src"); }, 220);
+  if (qrLastFocus) { qrLastFocus.focus(); qrLastFocus = null; }
+}
+
+document.addEventListener("click", function (e) {
+  var open = e.target.closest(".qr-open");
+  if (open) { e.preventDefault(); openQr(open); return; }
+  if (e.target.closest(".qr-close") || e.target.id === "qr-viewer") closeQr();
+});
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closeQr();
+});
