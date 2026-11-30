@@ -101,3 +101,50 @@ function startShop() {
   setupGridClicks("grid");
   loadFavIds().then(loadShop);
 }
+
+
+// ---- smart filter bar: hides while you scroll down so it never covers the perfumes, comes back when you scroll up ----
+(function smartShopBar() {
+  var bar = document.getElementById("shop-bar");
+  if (!bar) return;
+  var root = document.documentElement, last = Math.max(0, window.pageYOffset || 0), acc = 0, away = false, ticking = false, backTimer = 0;
+
+  function setAway(v) {
+    if (v === away) return;
+    away = v;
+    root.classList.toggle("bar-away", v);
+    if ("inert" in bar) bar.inert = v;
+    bar.setAttribute("aria-hidden", v ? "true" : "false");
+    if (!v) {
+      root.classList.add("bar-back");
+      clearTimeout(backTimer);
+      backTimer = setTimeout(function () { root.classList.remove("bar-back"); }, 900);
+    }
+  }
+
+  function tick() {
+    ticking = false;
+    var y = Math.max(0, window.pageYOffset || 0);
+    var d = y - last;
+    last = y;
+    if (document.body.classList.contains("scroll-locked")) return;
+    var top = bar.parentElement ? bar.parentElement.getBoundingClientRect().top + y : 0;
+    var range = Math.max(1, document.documentElement.scrollHeight - innerHeight - top);
+    bar.style.setProperty("--p", Math.min(1, Math.max(0, (y - top) / range)).toFixed(3));
+    bar.classList.toggle("stuck", y > top + 40);
+    if (bar.contains(document.activeElement)) { setAway(false); acc = 0; return; }   // typing in search: keep it
+    if (y < 200) { setAway(false); acc = 0; return; }                               // near the top: always show
+    if ((d > 0) !== (acc > 0)) acc = 0;                                            // direction changed
+    acc += d;
+    if (acc > 14) setAway(true);
+    else if (acc < -10) setAway(false);
+  }
+
+  window.addEventListener("scroll", function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(tick);
+  }, { passive: true });
+  window.addEventListener("resize", tick);
+  tick();
+})();
