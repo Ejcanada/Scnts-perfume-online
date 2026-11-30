@@ -29,6 +29,7 @@
 <body>
   <header id="site-header"></header>
   <main class="container">
+    <div id="boot-note" class="box" hidden style="margin:30px 0;text-align:center"><p><strong>The POS did not start.</strong></p><p id="boot-why" style="color:var(--muted);margin-top:8px"></p><p style="margin-top:12px"><button type="button" class="btn" onclick="location.reload()">Reload</button></p></div>
     <div id="denied" style="display:none"><div class="box"><p>Staff only. Your account does not have access to this page.</p></div></div>
     <div id="staff-content" style="display:none">
       <div class="pos2">
@@ -126,5 +127,16 @@
   <script src="js/main.js"></script>
   <script src="js/pay.js"></script>
   <script src="js/pos.js"></script>
+  <script>
+    // safety net: if the POS script does not start, say why instead of showing an empty page
+    window.addEventListener("error", function (e) { if (e.message) window.__posErr = e.message + " (" + String(e.filename || "").split("/").pop() + ":" + e.lineno + ")"; });
+    setTimeout(function () {
+      var c = document.getElementById("staff-content"), d = document.getElementById("denied"), n = document.getElementById("boot-note");
+      if (!c || !d || !n || c.style.display !== "none" || d.style.display !== "none") return;
+      document.getElementById("boot-why").textContent = window.__posErr ||
+        (typeof loadProducts === "undefined" ? "js/pos.js could not be loaded. Make sure the file is inside the js folder, redeploy, then clear the browser cache." : "Still loading. Check your connection and reload.");
+      n.hidden = false;
+    }, 6000);
+  </script>
 </body>
 </html>
