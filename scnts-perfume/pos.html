@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="stylesheet" href="css/pay.css">
   <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/pos.css">
   <script src="js/fx.js" defer></script>
   <script src="js/api.js"></script>
 </head>
@@ -30,53 +31,93 @@
   <main class="container">
     <div id="denied" style="display:none"><div class="box"><p>Staff only. Your account does not have access to this page.</p></div></div>
     <div id="staff-content" style="display:none">
-      <h1 class="page-title">Point of Sale</h1>
-      <p class="sub">Tap a perfume to add it. You can type your own selling price and tick a promo. Press <strong>Record sale</strong> every time you sell. Never skip this.</p>
-      <div id="msg" class="msg"></div>
+      <div class="pos2">
 
-      <div class="pos-wrap">
-        <div>
-          <div class="toolbar"><input id="search" type="search" placeholder="Search perfume..."></div>
-          <div class="chips" id="chips">
-            <button class="chip active" data-cat="">All</button>
-            <button class="chip" data-cat="men">For him</button>
-            <button class="chip" data-cat="women">For her</button>
+        <div class="pos-top">
+          <div>
+            <h1 class="page-title">Point of Sale</h1>
+            <p class="sub">Tap a perfume to add it, edit the price or tick a promo, then charge. Press <kbd>/</kbd> to search. Record every sale.</p>
           </div>
-          <div id="tiles" class="tiles"></div>
+          <div class="pos-live" aria-live="off"><span class="live-dot"></span><div><b id="live-time">--:--</b><small id="live-date"></small></div></div>
         </div>
 
-        <div class="box sale-panel">
-          <h2>Current sale</h2>
-          <div id="sale-lines"><p class="empty">Nothing yet. Tap a perfume.</p></div>
-          <div id="promo-wrap" style="display:none"><label style="margin-top:12px">Promos (tick to use)</label><div class="promo-pick" id="promo-pick"></div></div>
-          <div class="breakdown" id="breakdown"></div>
-          <div class="big-total" id="sale-total">₱0.00</div>
-          <div class="pay-options" id="pay-options">
-            <button type="button" class="active" data-pay="cash">Cash</button>
-            <button type="button" data-pay="gcash" class="ew gcash">GCash</button>
-            <button type="button" data-pay="maribank" class="ew maribank">MariBank</button>
-            <button type="button" data-pay="gotyme" class="ew gotyme">GoTyme</button>
-            <button type="button" data-pay="card">Card</button>
-            <button type="button" data-pay="other">Other</button>
-          </div>
-          <div id="pay-show"></div>
-          <input id="sale-note" maxlength="200" placeholder="Note (optional)">
-          <br><br>
-          <button class="btn big-btn" id="record-btn" disabled>Record sale</button>
-          <br>
-          <button class="btn btn-outline" id="clear-btn" style="width:100%">Clear</button>
+        <div id="msg" class="msg"></div>
+
+        <section class="kpis" id="today-cards" aria-label="Today"></section>
+
+        <div class="pos-main">
+          <section class="catalog">
+            <div class="cat-bar">
+              <label class="cat-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+                <input id="search" type="search" placeholder="Search name or brand. Enter adds the first one" autocomplete="off">
+                <kbd>/</kbd>
+              </label>
+              <select id="sort" aria-label="Sort perfumes">
+                <option value="featured">Featured</option>
+                <option value="az">Name A to Z</option>
+                <option value="low">Price: low to high</option>
+                <option value="high">Price: high to low</option>
+                <option value="stock">Lowest stock first</option>
+              </select>
+            </div>
+            <div class="pchips" id="chips"></div>
+            <div id="tiles" class="ptiles"></div>
+          </section>
+
+          <aside class="cart" id="cart" aria-label="Current order">
+            <div class="cart-head">
+              <div class="ch-t"><h2>Current order</h2><small>Walk-in customer</small></div>
+              <span class="cart-count" id="cart-count">0</span>
+              <button type="button" class="ghost" id="clear-btn">Clear</button>
+              <button type="button" class="cart-close" id="cart-close" aria-label="Close order">&times;</button>
+            </div>
+            <div class="cart-body">
+              <div id="sale-lines"></div>
+              <div id="promo-wrap" style="display:none"><div class="lbl">Promos</div><div class="promo-pick" id="promo-pick"></div></div>
+              <div class="breakdown" id="breakdown"></div>
+
+              <div class="lbl">Payment</div>
+              <div class="pms" id="pay-options">
+                <button type="button" class="active" data-pay="cash"><i class="pm-ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.6"/></svg></i><span>Cash</span></button>
+                <button type="button" data-pay="gcash" class="gcash"><i class="pm-ico">G</i><span>GCash</span></button>
+                <button type="button" data-pay="maribank" class="maribank"><i class="pm-ico">M</i><span>MariBank</span></button>
+                <button type="button" data-pay="gotyme" class="gotyme"><i class="pm-ico">Go</i><span>GoTyme</span></button>
+                <button type="button" data-pay="card"><i class="pm-ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6.5 15h3"/></svg></i><span>Card</span></button>
+                <button type="button" data-pay="other"><i class="pm-ico"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg></i><span>Other</span></button>
+              </div>
+
+              <div id="cash-box" class="cash" hidden>
+                <label for="cash-in">Cash received</label>
+                <div class="cash-row"><span class="peso">₱</span><input id="cash-in" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+                <div class="cash-quick" id="cash-quick"></div>
+                <div class="cash-change" id="cash-change"></div>
+              </div>
+
+              <div id="pay-show"></div>
+              <input id="sale-note" maxlength="200" placeholder="Add a note (optional)">
+            </div>
+            <div class="cart-foot">
+              <div class="tot"><span>Total</span><b id="sale-total">₱0.00</b></div>
+              <button class="charge" id="record-btn" disabled><span id="charge-label">Charge</span><i aria-hidden="true">→</i></button>
+            </div>
+          </aside>
         </div>
+
+        <section class="pos-card history">
+          <div class="hist-head"><h2>Sales today</h2><span class="hist-sub" id="hist-sub"></span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time</th><th>Sold by</th><th>Perfumes</th><th>Payment</th><th>Total</th></tr></thead>
+              <tbody id="today-rows"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
 
-      <div class="box" style="margin-top:24px">
-        <h2>Sales today</h2>
-        <div class="cards" id="today-cards"></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Time</th><th>Sold by</th><th>Perfumes</th><th>Payment</th><th>Total</th></tr></thead>
-            <tbody id="today-rows"></tbody>
-          </table>
-        </div>
+      <div class="cart-back" id="cart-back"></div>
+      <div class="m-bar" id="m-bar" hidden>
+        <button type="button" id="m-open"><span class="mb-count" id="mb-count">0</span><span class="mb-txt">View order</span><b id="mb-total">₱0.00</b></button>
       </div>
     </div>
   </main>
