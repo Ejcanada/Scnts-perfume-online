@@ -112,3 +112,19 @@ html.jy-lock .guide-fab{display:none}
 .shop-hero{overflow-x:clip}
 html{overflow-x:hidden}
 @supports (overflow:clip){html,body{overflow-x:clip}}
+
+/* ---------- smart filter bar: slides away when you scroll down, springs back when you scroll up ---------- */
+html body .shop-bar{transition:transform .55s cubic-bezier(.32,.72,0,1),opacity .35s ease,filter .45s ease,box-shadow .4s ease,top .5s cubic-bezier(.32,.72,0,1);will-change:transform;overflow:hidden}
+html body .shop-bar::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#e8b84b,#ffe29a);transform-origin:left;transform:scaleX(var(--p,0));opacity:.85;pointer-events:none}
+html.bar-away body .shop-bar{transform:translateY(-150%) scale(.95);opacity:0;filter:blur(8px);pointer-events:none;box-shadow:none}
+html.bar-back body .shop-bar{animation:barDrop .75s cubic-bezier(.34,1.45,.64,1)}
+html.bar-back body .shop-bar .chip{animation:chipPop .6s cubic-bezier(.34,1.5,.64,1) both}
+html.bar-back body .shop-bar .chip:nth-child(2){animation-delay:.07s}
+html.bar-back body .shop-bar .chip:nth-child(3){animation-delay:.14s}
+html.bar-back body .shop-bar .bar-tools{animation:chipPop .6s cubic-bezier(.34,1.5,.64,1) .2s both}
+@keyframes barDrop{0%{transform:translateY(-140%) scale(.95);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes chipPop{from{opacity:0;transform:translateY(-10px) scale(.9)}to{opacity:1;transform:none}}
+html:not(.bar-away) body .shop-bar.stuck{box-shadow:0 22px 50px -26px #000,0 0 0 1px rgba(232,184,75,.12),0 0 46px -22px rgba(232,184,75,.55)}
+@media (prefers-reduced-motion:reduce){
+  html body .shop-bar,html.bar-back body .shop-bar,html.bar-back body .shop-bar .chip,html.bar-back body .shop-bar .bar-tools{animation:none;transition-duration:.01s;filter:none}
+}
